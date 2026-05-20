@@ -1,0 +1,99 @@
+{
+  "config_parameters": [
+    {
+      "name": "tidb_cost_model_version",
+      "component": "tidb",
+      "scope": "global_variable",
+      "aliases": ["tidb_cost_model_version"],
+      "introduced_version": "0.0.0",
+      "removed_version": null,
+      "defaults": [
+        {"version": "0.0.0", "value": "1"},
+        {"version": "7.1.0", "value": "2"}
+      ],
+      "impact_areas": ["planner", "execution_plan"],
+      "risk_level": "high",
+      "recommendation": "对 Top SQL 做 EXPLAIN / plan diff；如果需要保持旧行为，确认是否显式固定该变量。",
+      "source_urls": ["seed/example-config"]
+    },
+    {
+      "name": "performance.txn-entry-size-limit",
+      "component": "tidb",
+      "scope": "config_file",
+      "aliases": ["performance.txn-entry-size-limit", "performance.txn_entry_size_limit"],
+      "introduced_version": "0.0.0",
+      "removed_version": null,
+      "defaults": [
+        {"version": "0.0.0", "value": "6291456"},
+        {"version": "7.0.0", "value": "8388608"}
+      ],
+      "impact_areas": ["transaction", "write_path"],
+      "risk_level": "medium",
+      "recommendation": "确认大事务写入链路是否依赖旧限制；升级后关注事务失败率和写入延迟。",
+      "source_urls": ["seed/example-config"]
+    },
+    {
+      "name": "deprecated.demo-removed-param",
+      "component": "tidb",
+      "scope": "config_file",
+      "aliases": ["deprecated.demo-removed-param", "deprecated.demo_removed_param"],
+      "introduced_version": "0.0.0",
+      "removed_version": "7.0.0",
+      "defaults": [
+        {"version": "0.0.0", "value": "false"}
+      ],
+      "impact_areas": ["startup", "compatibility"],
+      "risk_level": "high",
+      "recommendation": "从目标版本配置中移除该参数，并确认是否存在替代参数。",
+      "source_urls": ["seed/example-config"]
+    }
+  ],
+  "issues": [
+    {
+      "id": "DEMO-WRONG-RESULT-001",
+      "title": "示例：特定 IndexJoin 谓词组合可能返回错误结果",
+      "issue_type": "bug",
+      "severity": "critical",
+      "components": ["planner", "executor"],
+      "affected_versions": ">=6.5.0 <6.5.3",
+      "fixed_versions": ">=6.5.3",
+      "risk_tags": ["wrong_result", "index_join"],
+      "feature_flags": [],
+      "trigger_conditions": ["SQL 使用 IndexJoin / INL_JOIN", "谓词包含复杂等值条件"],
+      "workaround": "升级前可通过绑定执行计划或禁用相关优化路径规避，具体方案需要结合真实 issue 确认。",
+      "recommendation": "如果 Top SQL 中存在 IndexJoin，升级前后做结果一致性验证。",
+      "source_urls": ["seed/example-issue"]
+    },
+    {
+      "id": "DEMO-TIFLASH-002",
+      "title": "示例：目标版本 TiFlash 查询可能出现性能回退",
+      "issue_type": "known_issue",
+      "severity": "high",
+      "components": ["tiflash", "planner"],
+      "affected_versions": ">=7.5.0 <7.5.3",
+      "fixed_versions": ">=7.5.3",
+      "risk_tags": ["performance_regression", "tiflash"],
+      "feature_flags": ["tiflash"],
+      "trigger_conditions": ["查询走 TiFlash MPP", "聚合或 Join 数据量较大"],
+      "workaround": "为关键 SQL 准备绑定或临时关闭相关执行路径。",
+      "recommendation": "升级前压测 TiFlash Top SQL，并在升级后监控 TiFlash 查询延迟。",
+      "source_urls": ["seed/example-known-issue"]
+    }
+  ],
+  "behavior_changes": [
+    {
+      "id": "DEMO-PLANNER-BEHAVIOR-001",
+      "title": "示例：优化器成本模型默认行为变化",
+      "component": "tidb",
+      "introduced_version": "7.1.0",
+      "risk_level": "high",
+      "impact_areas": ["planner", "execution_plan"],
+      "risk_tags": ["index_join"],
+      "feature_flags": [],
+      "description": "目标区间内引入了可能影响访问路径、Join 顺序和算子选择的优化器行为变化。",
+      "recommendation": "对 Top SQL 做 plan diff；重点关注 TableFullScan、Join 顺序变化和 TiFlash 选择变化。",
+      "source_urls": ["seed/example-behavior"]
+    }
+  ]
+}
+

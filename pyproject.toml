@@ -1,0 +1,9 @@
+[project]
+name = "tidb-upgrade-radar"
+version = "0.1.0"
+description = "MVP upgrade impact analyzer for TiDB version changes."
+requires-python = ">=3.9"
+dependencies = []
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

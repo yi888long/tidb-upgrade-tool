@@ -1,0 +1,24 @@
+{
+  "features": {
+    "tiflash": true,
+    "cdc": false,
+    "br": true
+  },
+  "global_variables": {
+    "tidb_cost_model_version": "1"
+  },
+  "persisted_variables": [
+    "tidb_cost_model_version"
+  ],
+  "top_sql": [
+    {
+      "digest": "demo-digest-1",
+      "sql": "select /*+ INL_JOIN(t1, t2) */ * from t1 join t2 on t1.id = t2.id where t1.status = 'paid'"
+    },
+    {
+      "digest": "demo-digest-2",
+      "sql": "select sum(amount) from orders where created_at >= '2026-01-01'"
+    }
+  ]
+}
+

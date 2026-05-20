@@ -1,0 +1,6 @@
+[performance]
+txn-entry-size-limit = 6291456
+
+[deprecated]
+demo-removed-param = true
+
